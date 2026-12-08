@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Grower Sign In | Keboon Directory</title>
+
+  <link rel="icon" type="image/png" href="../assets/images/logo.png" />
+  <link rel="stylesheet" href="../styles/main.css" />
+    <!-- PWA -->
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <meta name="theme-color" content="#2f6b3f" />
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Keboon" />
+  </head>
+<body>
+    <div id="globalLoadingOverlay" class="global-loading-overlay" aria-hidden="true">
+  <div class="loading-card">
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <p id="globalLoadingText">Loading...</p>
+  </div>
+</div>
+  <main class="auth-page">
+    <section class="auth-card">
+      <a class="back-link" href="../index.html">← Back to directory</a>
+
+      <div class="brand-header">
+        <img
+          src="../assets/images/logo-writing.png"
+          alt="Keboon"
+          class="brand-logo"
+        />
+      </div>
+
+      <h1>Grower sign in</h1>
+      <p class="muted">
+        Sign in to manage your grower profile and produce listings.
+      </p>
+
+      <form id="signinForm" class="form-stack">
+        <label>
+          Email
+          <input
+            type="email"
+            name="email"
+            placeholder="you@example.com"
+            required
+          />
+        </label>
+
+        <label>
+          Password
+          <input
+            type="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+          />
+        </label>
+
+        <button type="submit" class="primary-button">
+          Sign in
+        </button>
+
+        <p id="signinMessage" class="form-message"></p>
+      </form>
+
+      <p class="small-text">
+  Forgot your password?
+  <a href="./forgot-password.html">Reset password</a>
+</p>
+
+<p class="small-text">
+  New grower?
+  <a href="./signup.html">Create an account</a>
+</p>
+    </section>
+  </main>
+
+  <script src="../scripts/config.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+    <script src="../scripts/pwa.js" defer></script>
+  </body>
+</html>

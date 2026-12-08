@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Edit Grower Profile | Keboon Directory</title>
+
+    <link rel="icon" type="image/png" href="../assets/images/logo.png" />
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <link rel="stylesheet" href="../styles/main.css" />
+
+    <style>
+      /* =========================================================
+         Keboon Monitor Prototype
+         ========================================================= */
+
+      .monitor-prototype-card {
+        position: relative;
+        display: grid;
+        gap: 18px;
+        margin-top: 24px;
+        padding: 22px;
+        border: 1px solid #d9decf;
+        border-radius: 22px;
+        background:
+          linear-gradient(
+            135deg,
+            rgba(237, 248, 234, 0.96),
+            rgba(255, 255, 255, 0.98)
+          );
+        box-shadow: 0 8px 24px rgba(31, 41, 51, 0.08);
+        overflow: hidden;
+      }
+
+      .monitor-prototype-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 120px;
+        height: 120px;
+        border-radius: 0 0 0 100%;
+        background: rgba(71, 145, 62, 0.08);
+        pointer-events: none;
+      }
+
+      .monitor-prototype-label {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: #fff4d6;
+        color: #8a5a00;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .monitor-prototype-card h2 {
+        margin: 0;
+        font-size: 21px;
+      }
+
+      .monitor-prototype-card p {
+        margin: 0;
+      }
+
+      .monitor-prototype-price {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 15px;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 1px solid #d9decf;
+      }
+
+      .monitor-prototype-price strong {
+        color: #326b2c;
+        font-size: 21px;
+      }
+
+      .monitor-prototype-price span {
+        color: #69736a;
+        font-size: 12px;
+      }
+
+      .monitor-prototype-features {
+        display: grid;
+        gap: 8px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+
+      .monitor-prototype-features li {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        color: #4e5a50;
+        font-size: 13px;
+      }
+
+      .monitor-prototype-features li::before {
+        content: "✓";
+        color: #3f8738;
+        font-weight: 900;
+      }
+
+      .monitor-prototype-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .monitor-prototype-note {
+        padding: 11px 13px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.72);
+        color: #69736a;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 640px) {
+        .monitor-prototype-card {
+          padding: 18px;
+          border-radius: 18px;
+        }
+
+        .monitor-prototype-actions {
+          display: grid;
+        }
+
+        .monitor-prototype-actions a,
+        .monitor-prototype-actions button {
+          width: 100%;
+        }
+      }
+    </style>
+      <!-- PWA -->
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <meta name="theme-color" content="#2f6b3f" />
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Keboon" />
+  </head>
+
+  <body>
+    <div
+      id="globalLoadingOverlay"
+      class="global-loading-overlay"
+      aria-hidden="true"
+    >
+      <div class="loading-card">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <p id="globalLoadingText">Loading...</p>
+      </div>
+    </div>
+
+    <div class="app-shell">
+      <header class="app-topbar">
+        <div class="app-topbar-inner">
+          <div class="app-topbar-left">
+            <a href="./dashboard.html">
+              <img
+                src="../assets/images/logo-writing.png"
+                alt="Keboon"
+                class="app-topbar-logo"
+              />
+            </a>
+
+            <div class="app-topbar-title">
+              <p class="app-screen-label">Grower app</p>
+              <p class="app-screen-title">Edit profile</p>
+            </div>
+          </div>
+
+          <div class="app-topbar-actions">
+            <a
+              class="app-icon-button inbox-icon-link"
+              href="./inbox.html"
+              aria-label="Inbox"
+              title="Inbox"
+            >
+              <span class="inbox-unread-dot" aria-hidden="true"></span>
+
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M4 5h16v14H4V5Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M4 13h4l2 3h4l2-3h4"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+
+            <button
+              id="signoutButton"
+              class="app-icon-button"
+              type="button"
+              aria-label="Log out"
+              title="Log out"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M10 6H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M15 8l4 4-4 4"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M19 12H9"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <section class="app-page-header">
+          <p class="eyebrow">Grower profile</p>
+          <h1>Edit your profile</h1>
+          <p class="muted">
+            Complete your public grower information. Your profile must be
+            approved before it appears on the map.
+          </p>
+        </section>
+
+        <section class="content-card">
+          <form id="editProfileForm" class="form-stack">
+            <label>
+              Grower / Garden Name
+              <input type="text" name="grower_name" required />
+            </label>
+
+            <label>
+              Contact Person Name
+              <input type="text" name="contact_name" required />
+            </label>
+
+            <label>
+              Location Label
+              <input
+                type="text"
+                name="location_label"
+                placeholder="Example: Alor Setar, Kedah"
+                required
+              />
+            </label>
+
+            <label>
+              Address Text
+              <textarea
+                name="address_text"
+                rows="3"
+                placeholder="General area or pickup location details"
+              ></textarea>
+            </label>
+
+            <div class="location-picker">
+              <div class="location-picker-header">
+                <div>
+                  <h2>Pin your grower location</h2>
+                  <p class="muted">
+                    Use your current location or move the pin on the map.
+                  </p>
+                </div>
+
+                <button
+                  id="useCurrentLocationButton"
+                  class="secondary-button"
+                  type="button"
+                >
+                  Use current location
+                </button>
+              </div>
+
+              <div id="profileLocationMap" class="profile-location-map"></div>
+
+              <p id="locationMessage" class="small-text"></p>
+            </div>
+
+            <div class="form-row">
+              <label>
+                Latitude
+                <input
+                  type="number"
+                  name="latitude"
+                  step="any"
+                  placeholder="Example: 6.1248"
+                  required
+                />
+              </label>
+
+              <label>
+                Longitude
+                <input
+                  type="number"
+                  name="longitude"
+                  step="any"
+                  placeholder="Example: 100.3678"
+                  required
+                />
+              </label>
+            </div>
+
+            <label>
+              Description
+              <textarea
+                name="description"
+                rows="5"
+                placeholder="Tell people what you grow and what makes your garden special"
+              ></textarea>
+            </label>
+
+            <label>
+              Categories
+              <input
+                type="text"
+                name="categories"
+                placeholder="Example: Urban Grower, Hobbyist, Small-Scale Grower"
+              />
+            </label>
+
+            <div class="profile-links-section">
+              <div>
+                <h2>Links</h2>
+                <p class="muted">
+                  Add up to 2 links such as your website, Instagram, Facebook,
+                  TikTok, or shop page.
+                </p>
+              </div>
+
+              <div class="form-row">
+                <label>
+                  Link 1 Text
+                  <input
+                    type="text"
+                    name="link_1_text"
+                    placeholder="Example: Instagram"
+                    maxlength="80"
+                  />
+                </label>
+
+                <label>
+                  Link 1 URL
+                  <input
+                    type="url"
+                    name="link_1_url"
+                    placeholder="https://example.com"
+                  />
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>
+                  Link 2 Text
+                  <input
+                    type="text"
+                    name="link_2_text"
+                    placeholder="Example: Website"
+                    maxlength="80"
+                  />
+                </label>
+
+                <label>
+                  Link 2 URL
+                  <input
+                    type="url"
+                    name="link_2_url"
+                    placeholder="https://example.com"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <label class="checkbox-label">
+              <input type="checkbox" name="is_public" />
+              Make my profile public
+            </label>
+
+            <button type="submit" class="primary-button">
+              Save profile
+            </button>
+
+            <p id="editProfileMessage" class="form-message"></p>
+          </form>
+        </section>
+
+        <!-- =====================================================
+             Keboon Monitor Prototype
+             ===================================================== -->
+
+        <section class="monitor-prototype-card">
+          <div>
+            <span class="monitor-prototype-label">
+              Prototype · Early Access
+            </span>
+          </div>
+
+          <div>
+            <h2>Keboon Monitor</h2>
+
+            <p class="muted" style="margin-top: 7px;">
+              A future Keboon feature for keeping an eye on temperature and
+              humidity around your growing space.
+            </p>
+          </div>
+
+          <div class="monitor-prototype-price">
+            <strong>RM50</strong>
+            <span>
+              Early Access · includes 1 IoT sensor
+            </span>
+          </div>
+
+          <ul class="monitor-prototype-features">
+            <li>One Keboon IoT sensor</li>
+            <li>Temperature reading</li>
+            <li>Humidity reading</li>
+            <li>Monitor your sensor from your Keboon account</li>
+            <li>Early access to the Monitor feature</li>
+          </ul>
+
+          <div class="monitor-prototype-actions">
+            <a
+              href="./monitor.html"
+              class="primary-button text-button-link"
+            >
+              Explore Monitor prototype
+            </a>
+          </div>
+
+          <p class="monitor-prototype-note">
+            <strong>Prototype notice:</strong>
+            The Monitor screens are currently a visual product prototype.
+            The sensors and readings shown there are simulated and are not
+            connected to a real device yet.
+          </p>
+        </section>
+      </main>
+
+      <nav class="app-bottom-nav" aria-label="Grower app navigation">
+        <div class="app-bottom-nav-inner">
+          <a class="app-bottom-link" href="./dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z"
+                stroke="currentColor"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Home</span>
+          </a>
+
+          <a class="app-bottom-link is-active" href="./edit-profile.html">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
+                stroke="currentColor"
+              />
+              <path
+                d="M4 21a8 8 0 0 1 16 0"
+                stroke="currentColor"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>Profile</span>
+          </a>
+
+          <a class="app-bottom-link" href="./manage-produce.html">
+            <img
+              src="../assets/icons/produce.svg"
+              alt=""
+              class="app-nav-icon-img"
+              aria-hidden="true"
+            />
+            <span>Produce</span>
+          </a>
+
+          <a class="app-bottom-link" href="./preview-profile.html">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
+                stroke="currentColor"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+                stroke="currentColor"
+              />
+            </svg>
+            <span>Preview</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="../scripts/config.js"></script>
+    <script src="../scripts/api.js"></script>
+    <script src="../scripts/auth.js"></script>
+    <script src="../scripts/app.js"></script>
+      <script src="../scripts/pwa.js" defer></script>
+  </body>
+</html>
